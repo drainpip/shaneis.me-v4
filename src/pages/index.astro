@@ -1,30 +1,19 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostList from "../components/PostList.astro";
 
 const allPosts = (await getCollection("blog")).sort(
-  (a: any, b: any) => Date.parse(b.data.date) - Date.parse(a.data.date)
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
-const tagsCount = allPosts.reduce((allTags: any, post: any) => {
-  const postTags = post.data.tags;
-  if (postTags) {
-    postTags.forEach((tag: any) => {
-      if (!allTags[tag]) {
-        allTags[tag] = 0;
-      }
-      allTags[tag]++;
-    });
-  }
+const tagsCount = allPosts.reduce<Record<string, number>>((allTags, post) => {
+  post.data.tags.forEach((tag) => {
+    allTags[tag] = (allTags[tag] || 0) + 1;
+  });
   return allTags;
 }, {});
 const tags = [
-  ...new Set(
-    allPosts
-      .map((post: any) => post.data.tags)
-      .flat()
-      .sort()
-  ),
+  ...new Set(allPosts.flatMap((post) => post.data.tags).sort()),
 ];
 const latestPosts = allPosts.slice(0, 3);
 const pageTitle = "Home - Shane is me";
@@ -43,7 +32,7 @@ const { pageDescription } = Astro.props;
   <h3>More?</h3>
   <ul>
     {
-      tags.map((tag: any) => (
+      tags.map((tag) => (
         <li>
           <a href={`/blog/${tag}`}>
             {tag} - {tagsCount[tag]} {tagsCount[tag] > 1 ? "posts" : "post"}
