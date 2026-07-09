@@ -4,7 +4,7 @@ import BaseLayout from "./BaseLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 
 const allPosts = (await getCollection("blog")).sort(
-  (a: any, b: any) => Date.parse(b.data.date) - Date.parse(a.data.date)
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 const currentPostIndex = allPosts.findIndex(
   (post) => post.id == Astro.props.url.slice(1)
